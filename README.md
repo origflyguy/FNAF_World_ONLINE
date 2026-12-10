@@ -2,6 +2,8 @@
 
 Browser port of FNAF World (Clickteam Fusion HTML5 runtime).
 
+**Play it:** https://origflyguy.github.io/FNAF_World_ONLINE/
+
 ## Running it
 
 The game must be served over HTTP (opening `index.html` directly from disk won't work):
