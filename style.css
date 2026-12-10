@@ -10,11 +10,19 @@ p {
     font-size: small;
 }
 
+html {
+    height: 100%;
+}
+
 body {
-    background-color: #1d1d1d;
+    background-color: #000;
     text-align: center;
     margin: 0;
     padding: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 #bloctxt {

@@ -30,19 +30,20 @@ Loading and memory:
 - Long music tracks (the 28 files listed in `main.js`) stream through `<audio>` instead of being decoded into about 1 GB of raw audio. Sound effects still preload, as the original did.
 - Sound decoding runs in parallel. Before, sounds decoded one at a time, and a single failed decode hung loading forever.
 - More files download in parallel (16 instead of 3), and failed downloads are retried instead of silently leaving a blank sprite.
-- Images are bundled into 88 pack files of about 3 MB each (`resources/packs/`), grouped by the area that first uses them. Entering the overworld now takes 37 requests instead of 4,547, which matters on a host like GitHub Pages where each request has latency and rate limits. The loader hands each image to the engine as a normal image, so rendering is unchanged. If a pack fails to download, it falls back to the individual `NNNN.png` file, which is still included.
+- Images are bundled into 88 pack files of about 3 MB each (`resources/packs/`), grouped by the area that first uses them. Entering the overworld now takes 37 requests instead of 4,547, which matters on a host like GitHub Pages where each request has latency and rate limits. The loader hands each image to the engine as a normal image, so rendering is unchanged. If a pack fails to download, it falls back to the individual `NNNN.png` file, which is still included. Each pack is released from memory once all of its images are unpacked.
 
 Rendering and timing:
 - Add (glow) and XOR ink effects never reached the canvas: a minified property name (`c.yi`) stood in for `globalCompositeOperation`. Fixed.
 - Removing the last clip region called a method that doesn't exist (`aC()`) and threw an error. It now uses save/restore.
-- The frame loop now runs on `requestAnimationFrame` (vsync) at the game's own 60 ticks per second. On displays slower than 60 Hz it runs extra ticks to keep up, and on faster displays it waits.
+- The frame loop now runs on `requestAnimationFrame` (vsync) at the game's own 60 ticks per second. On displays below 60 Hz it runs one extra tick per frame, but only when ticks are cheap. On slow machines (Chromebooks) it slows down instead of piling up extra work.
+- The picture keeps the game's 800×480 shape with black bars instead of being stretched to fill the window. The export settings said "stretch", which distorted the image on any window that isn't 5:3.
 
 Input:
 - Foxy.EXE couldn't be opened. The fake desktop (reached through Halloween Land's portal) launches the minigame when you double-click the icon, and it reads the clicks as "Player 1 Fire 1", like the Windows runtime, which treats the left mouse button as Fire 1. In this runtime that mapping was gated on a mangled property (`QB`) that is never set, so mouse buttons never counted as Fire buttons. It now checks the real mouse-used flags.
 - A press and release that both happen within one game tick (16 ms) were invisible to the game, for example a trackpad tap-to-click or a very quick key tap. Releases are now held until the game has seen the press.
 
 Visuals:
-- The Perspective object was missing. This Clickteam extension gives the overworld its curved, globe-like look, and also distorts the 8-bit underground, Freddy in Space and Foxy.EXE screens. The HTML5 runtime had no implementation, so those screens rendered flat. It is now rebuilt in `Runtime.js` (`__FnafPersp`) from the extension's published source math (panorama, perspective, sine wave, sine offset, custom, custom offset) and uses each object's original settings from the game data.
+- The Perspective object (screen warp) was missing. This Clickteam extension gives the overworld its curved, globe-like look, and also distorts the 8-bit underground, Freddy in Space and Foxy.EXE screens. The HTML5 runtime had no implementation, so those screens rendered flat. It is now rebuilt in `Runtime.js` (`__FnafPersp`) from the extension's published source math (panorama, perspective, sine wave, sine offset, custom, custom offset) and uses each object's original settings from the game data. It is OFF by default because it is heavy on weak devices and players remember the overworld as flat. Add `?warp=1` to the URL to turn it on.
 
 Saving:
 - Save files (the Ini object, kept in `localStorage` as `fnafw1`, `fnafw2`, ...) were written about 10 frames after the game saved, so closing the tab right after saving could lose the save. Pending saves are now also written when the page is hidden or closed.
