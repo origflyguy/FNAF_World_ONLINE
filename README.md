@@ -30,6 +30,7 @@ Loading and memory:
 - Long music tracks (the 28 files listed in `main.js`) stream through `<audio>` instead of being decoded into about 1 GB of raw audio. Sound effects still preload, as the original did.
 - Sound decoding runs in parallel. Before, sounds decoded one at a time, and a single failed decode hung loading forever.
 - More files download in parallel (16 instead of 3), and failed downloads are retried instead of silently leaving a blank sprite.
+- Images are bundled into 88 pack files of about 3 MB each (`resources/packs/`), grouped by the area that first uses them. Entering the overworld now takes 37 requests instead of 4,547, which matters on a host like GitHub Pages where each request has latency and rate limits. The loader hands each image to the engine as a normal image, so rendering is unchanged. If a pack fails to download, it falls back to the individual `NNNN.png` file, which is still included.
 
 Rendering and timing:
 - Add (glow) and XOR ink effects never reached the canvas: a minified property name (`c.yi`) stood in for `globalCompositeOperation`. Fixed.
