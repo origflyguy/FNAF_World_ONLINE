@@ -37,6 +37,12 @@ Rendering and timing:
 - Removing the last clip region called a method that doesn't exist (`aC()`) and threw an error. It now uses save/restore.
 - The frame loop now runs on `requestAnimationFrame` (vsync) at the game's own 60 ticks per second. On displays below 60 Hz it runs one extra tick per frame, but only when ticks are cheap. On slow machines (Chromebooks) it slows down instead of piling up extra work.
 - The picture keeps the game's 800×480 shape with black bars instead of being stretched to fill the window. The export settings said "stretch", which distorted the image on any window that isn't 5:3.
+- Objects and tiled backdrops that are entirely off screen are no longer drawn. The overworld was drawing about 1,100 images per frame, 900 of them off screen, which is a big cost for a Chromebook's graphics chip. What's on screen is pixel-for-pixel the same.
+
+Freezes:
+- A picture that failed to download froze the whole game the first time it had to be drawn: the browser throws an error when asked to draw a "broken" image, and that error stopped the frame loop. Fights often froze right as they started, because they bring a batch of new sprites on screen. An image that still fails after 5 tries is now replaced by a blank one of the same size. A music track that fails to load now counts as finished instead of playing forever.
+- If the runtime ever hits an error mid-frame, the game keeps running and shows the error in a small red box (bottom left, click to hide) instead of freezing silently.
+- Play from the GitHub Pages link above. jsDelivr refuses some of this repository's files ("Package size exceeded the configured limit of 50 MB"), so the game is missing pictures and sounds when loaded from there.
 
 Input:
 - Foxy.EXE couldn't be opened. The fake desktop (reached through Halloween Land's portal) launches the minigame when you double-click the icon, and it reads the clicks as "Player 1 Fire 1", like the Windows runtime, which treats the left mouse button as Fire 1. In this runtime that mapping was gated on a mangled property (`QB`) that is never set, so mouse buttons never counted as Fire buttons. It now checks the real mouse-used flags.
